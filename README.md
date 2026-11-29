@@ -78,6 +78,12 @@ npx -y google-health-mcp-unofficial --http
 
 Env: `GOOGLE_HEALTH_MCP_HOST`, `GOOGLE_HEALTH_MCP_PORT`, `GOOGLE_HEALTH_MCP_TRANSPORT=http`.
 
+Requests whose `Host` header is not the bound address are rejected (DNS-rebinding
+protection); add reverse-proxy hostnames with `GOOGLE_HEALTH_MCP_ALLOWED_HOSTS`.
+Optionally set `GOOGLE_HEALTH_MCP_AUTH_TOKEN` (32+ characters) to require
+`Authorization: Bearer <token>` on `/mcp`, so other local processes cannot read
+health data.
+
 
 <!-- /delx-wellness header v2 -->
 
@@ -272,6 +278,11 @@ npx -y google-health-mcp-unofficial auth --code "http://127.0.0.1:3000/callback?
 See [docs/oauth.md](docs/oauth.md) for `--local-callback`, SSH tunnel notes, and
 `GOOGLE_HEALTH_HEADLESS`.
 
+> **Refresh tokens and "Testing" status:** while your Google Cloud OAuth app's
+> publishing status is "Testing", Google expires refresh tokens after 7 days and
+> you must re-run `auth` weekly. Switching the consent screen to "In production"
+> (an unverified personal app is fine for your own account) avoids this.
+
 Scope presets keep OAuth consent easier to reason about — `basic`, `activity`, `sleep` and `full`. The full preset list, the exact read-only scope URLs and the OAuth endpoints live in [docs/oauth.md](docs/oauth.md).
 
 If setup gets stuck:
@@ -374,3 +385,7 @@ npx -y google-health-mcp-unofficial call google_health_connection_status --json 
 ```
 
 Copy `skill/SKILL.md` into your agent skills dir.
+
+## Release migration
+
+Before upgrading to 0.8.0, review the [compatibility and migration notes](docs/migration-0.8.0.md).
